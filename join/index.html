@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Join a Tribuzz room</title>
+<style>
+  :root { --butter: #F2DD95; --ink: #24231F; --muted: #5C5231; --paper: #FFF8E1; --orange: #FF9E5E; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 20px 64px; background: var(--butter); color: var(--ink);
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; text-align: center;
+  }
+  main {
+    max-width: 420px; margin: 0 auto; padding: 28px 24px 24px; background: var(--paper);
+    border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink);
+  }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0 0 18px; }
+  .code { display: flex; justify-content: center; gap: 8px; margin: 0 0 22px; }
+  .code span {
+    width: 54px; height: 66px; display: grid; place-items: center; font-size: 34px; font-weight: 800;
+    background: #fff; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink);
+  }
+  .open {
+    display: block; padding: 16px; font-size: 22px; font-weight: 800; color: var(--ink); text-decoration: none;
+    background: var(--orange); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink);
+  }
+  p { color: var(--muted); margin: 18px 0 0; }
+  a { color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Join a Tribuzz room</h1>
+<div class="code" id="code" aria-label="Room code"></div>
+<a class="open" id="open" href="#">Open in Tribuzz</a>
+<p id="help">Don’t have Tribuzz yet? It’s coming soon to the App Store. Once you have it,
+tap <strong>Join with code</strong> and type the code above.</p>
+</main>
+<script>
+  // The code comes after "#", so it never reaches a server. Only the 31 letters and
+  // digits room codes use are accepted, and they're added as text, never as HTML.
+  let code = "";
+  try { code = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[\s-]/g, ""); } catch {}
+  const valid = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/.test(code);
+  const open = document.getElementById("open");
+  if (valid) {
+    const boxes = document.getElementById("code");
+    for (const letter of code) {
+      const box = document.createElement("span");
+      box.textContent = letter;
+      boxes.appendChild(box);
+    }
+    boxes.setAttribute("aria-label", "Room code " + code.split("").join(" "));
+    open.href = "tribuzz://join/" + code;
+  } else {
+    document.getElementById("title").textContent = "This link doesn’t have a room code";
+    open.remove();
+    document.getElementById("help").textContent = "Ask the host for their 4-character code, then tap Join with code in Tribuzz.";
+  }
+</script>
+</body>
+</html>
